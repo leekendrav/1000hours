@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1000 Hours</title>
+<meta name="claude:search" content="A 1000-hour rule tracker with 1000 numbered circles that turn green as hours are completed. It has a one-hour timer with pause and resume, and timestamped remarks for each hour.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#cfd6e1;--panel:#dde3ec;--ink:#16233a;--mute:#47546b;--line:#a3aec2;--dot:#e9edf3;--dotink:#16233a;--go:#15803d;--run:#116932;--stop:#a81b1b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#111a2b;--on:#111a2b;--c0:#93c5fd;--c1:#d8b4fe;--c2:#5eead4;--c3:#fcd34d;--dot:#b9c3d3;--run:#4ade80;--stop:#f87171;--bg:#111a2b;--panel:#1a2439;--ink:#e8eef8;--mute:#9fadc6;--line:#3a4866;color-scheme:dark}}
+:root[data-theme="dark"]{--card:#111a2b;--on:#111a2b;--c0:#93c5fd;--c1:#d8b4fe;--c2:#5eead4;--c3:#fcd34d;--dot:#b9c3d3;--run:#4ade80;--stop:#f87171;--bg:#111a2b;--panel:#1a2439;--ink:#e8eef8;--mute:#9fadc6;--line:#3a4866;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:10}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"circles side";align-items:start}
+aside{grid-area:side;position:sticky;top:env(safe-area-inset-top,0px);height:100vh;overflow:auto;padding:16px;background:var(--panel);border-left:1px solid var(--line)}
+main{grid-area:circles;padding:0 16px 16px}
+@media(max-width:700px){.app{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "circles"}aside{position:static;height:auto;border-left:0;border-bottom:1px solid var(--line)}}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#time{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums;margin-right:auto;color:var(--stop)}#time.run{color:var(--run)}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--dot);color:var(--dotink);border-radius:8px;padding:8px 16px;cursor:pointer}
+button.main{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+progress{width:100%;height:8px;accent-color:var(--go)}
+small,#status{color:var(--mute);font-size:.85rem}
+textarea{width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+ul{padding:0;list-style:none}li{border-bottom:1px solid var(--line);padding:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}li small{display:block}
+h2{font-size:1rem;margin:24px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,28px);gap:5px}
+.grid button{width:28px;height:28px;padding:0;border-radius:50%;font-size:10px}
+.grid button.done{background:var(--go);border-color:var(--go);color:#fff}
+dialog{width:min(92vw,440px);border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);max-height:80vh}
+dialog::backdrop{background:#0008}
+progress{display:block;appearance:none;height:2px;border:0;background:var(--line);margin:10px 0}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--go)}progress::-moz-progress-bar{background:var(--go)}
+body,button,textarea,#time,h2{font-weight:400}
+aside button,dialog button{font-size:.8rem;padding:4px 10px;border-radius:6px}
+main{padding:16px}
+.grid{grid-template-columns:repeat(auto-fill,22px);gap:4px}
+.grid button{width:22px;height:22px;font-size:8px;font-weight:400}
+button{font-weight:400}
+aside #time{font-size:1.5rem;border:0;background:none;padding:0;color:var(--stop)}aside #time.run{color:var(--run)}aside #time:disabled{opacity:1}
+:root{--card:#f6f8fc;--on:#fff;--c0:#1d4ed8;--c1:#7e22ce;--c2:#0f766e;--c3:#b45309}
+li{background:var(--card);border:0;border-left:4px solid var(--acc,var(--c0));border-radius:6px;margin:0 0 8px;padding:8px 10px;color:var(--ink)}
+li small{color:var(--acc,var(--c0));font-size:.72rem;margin-bottom:2px}
+.c0{--acc:var(--c0)}.c1{--acc:var(--c1)}.c2{--acc:var(--c2)}.c3{--acc:var(--c3)}
+.hour{border:1px solid var(--acc);border-radius:10px;overflow:hidden;margin:0 0 16px}
+.hour h2{margin:0;padding:6px 12px;background:var(--acc);color:var(--on)}
+.hour ul{margin:0;padding:8px 8px 0}
+dialog{width:min(92vw,520px)}
+aside textarea{background:var(--card)}
+aside #add,dialog #yes{background:var(--c0);border-color:var(--c0);color:var(--on)}
+dialog #yes{background:var(--go);border-color:var(--go);color:#fff}
+aside #showall{background:var(--c1);border-color:var(--c1);color:var(--on)}
+</style></head><body>
+<div class="app">
+<aside>
+<div class="row"><button id="time" disabled>0 min</button></div>
+<progress id="bar" max="1000" value="0" aria-label="Hours completed"></progress>
+<div><small id="status" role="status"></small></div>
+<textarea id="note" rows="3" aria-label="Remark for this hour" placeholder="Remark for this hour"></textarea>
+<button id="add" disabled>Add remark</button>
+<ul id="notes"></ul>
+<button id="showall" disabled>Show all remarks</button>
+</aside>
+<main id="all"></main>
+</div>
+<dialog id="dlg"><h2 id="dt"></h2><p id="dx"></p><ul id="dl"></ul>
+<div class="row"><button id="no">Close</button><button class="main" id="yes">Mark complete</button></div></dialog>
+<dialog id="rd"><h2>All remarks</h2><div id="rl"></div><button id="rc">Close</button></dialog>
+<script>
+const $=i=>document.getElementById(i), KEY='thousand-hours';
+let S={base:0,start:null,remarks:[]}, H={}, col=null, ready=false, pick=0, chain=Promise.resolve();
+const elapsed=()=>Math.min(3600,S.base+(S.start?(Date.now()-S.start)/1000:0));
+const fmt=s=>Math.floor(s/60)+' min';
+const bucket=n=>Math.floor((n-1)/100);
+function item(r){const li=document.createElement('li'),m=document.createElement('small');m.textContent=new Date(r.at).toLocaleString()+' · timer '+fmt(r.t);li.append(m,r.text);return li}
+const dots=[];
+const g=document.createElement('div');g.className='grid';
+for(let n=1;n<=1000;n++){const d=document.createElement('button');d.textContent=n;d.onclick=()=>open(n);dots[n]=d;g.append(d)}
+$('all').append(g);
+function render(){
+ const done=Object.keys(H).length;$('bar').value=done;
+ for(let n=1;n<=1000;n++){dots[n].classList.toggle('done',!!H[n]);dots[n].setAttribute('aria-label','Hour '+n+(H[n]?', completed':''))}
+ $('notes').replaceChildren(...S.remarks.map(item).reverse());tick()}
+function tick(){
+ const e=elapsed();
+ if(S.start&&e>=3600){S.base=3600;S.start=null;if(ready)save()}
+ $('time').classList.toggle('run',!!S.start);$('showall').disabled=!ready;
+ $('time').textContent=fmt(e);document.title=fmt(e)+' · 1000 Hours';
+ const act=e>=3600?'Hour finished':S.start?'Pause':e>0?'Resume':'Start';
+ $('time').title=act;$('time').setAttribute('aria-label',fmt(e)+', '+act);$('time').disabled=!ready||e>=3600;$('add').disabled=!ready}
+function save(b){
+ const s=JSON.parse(JSON.stringify(S)), hours={};
+ if(b!==undefined)for(const n in H)if(bucket(+n)===b)hours[n]=H[n];
+ chain=chain.then(async()=>{
+  if(col){if(b!==undefined)await col.doc('b'+b).set({hours});await col.doc('session').set(s)}
+  if(!keep()&&!col)throw new Error('storage');
+  $('status').textContent='';
+ }).catch(()=>{$('status').textContent='Not saved. Check your connection, then pause or add a remark to retry. A completed hour may need marking again after reload.'})}
+function open(n){
+ if(!ready)return;pick=n;const h=H[n];
+ $('dt').textContent=h?'Hour '+n+' is complete':'Mark hour '+n+' complete?';
+ $('dx').textContent=h?new Date(h.at).toLocaleString()+', time on timer '+fmt(h.sec):'';
+ $('dl').replaceChildren(...(h?h.remarks:[]).map(item));$('yes').hidden=!!h;$('dlg').showModal()}
+$('showall').onclick=()=>{
+ const out=[], add=(title,list)=>{const h=document.createElement('h2'),u=document.createElement('ul');h.textContent=title;u.append(...list.map(item));const c=document.createElement('section');c.className='hour c'+out.length%4;c.append(h,u);out.push(c)};
+ Object.keys(H).map(Number).sort((a,b)=>a-b).forEach(n=>{if(H[n].remarks.length)add('Hour '+n,H[n].remarks)});
+ if(S.remarks.length)add('Current hour, not marked yet',S.remarks);
+ if(!out.length)out.push('No remarks yet. Add one and it will appear here.');
+ $('rl').replaceChildren(...out);$('rd').showModal();$('rd').scrollTop=0};
+$('rc').onclick=()=>$('rd').close();
+$('no').onclick=()=>$('dlg').close();
+$('yes').onclick=()=>{if(H[pick])return;H[pick]={at:Date.now(),sec:Math.floor(elapsed()),remarks:S.remarks};S={base:0,start:null,remarks:[]};$('dlg').close();render();save(bucket(pick))};
+$('time').onclick=()=>{if(S.start){S.base=elapsed();S.start=null}else S.start=Date.now();tick();save()};
+$('add').onclick=()=>{const text=$('note').value.trim();if(!text)return;S.remarks.push({text,at:Date.now(),t:Math.floor(elapsed())});$('note').value='';render();save()};
+async function account(){
+ if(typeof window.claude?.use!=='function')return null;
+ const db=await window.claude.use('db'), user=await window.claude.use('user'), id=await user?.id();
+ if(!db||!id)return null;
+ const c=db.collection('data/users/'+id);
+ return{c,snaps:await Promise.all(['session',...Array.from({length:10},(_,i)=>'b'+i)].map(k=>c.doc(k).get()))}}
+async function load(){
+ let a=null, failed=false;
+ try{a=await Promise.race([account(),new Promise((_,no)=>setTimeout(no,8000))])}catch(e){failed=true}
+ if(a){col=a.c;const hours={};a.snaps.slice(1).forEach(x=>x.exists&&Object.assign(hours,x.data().hours));H=hours;
+  if(a.snaps[0].exists){const d=a.snaps[0].data();S={base:d.base,start:d.start,remarks:[...d.remarks]}}
+  keep();
+ }else if(!col){try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S;H=d.H}}catch(e){}}
+ ready=true;$('status').textContent=failed?'Account not reachable. Using this browser; reload to retry.':'';render()}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify({S,H}));return true}catch(e){return false}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&col)chain=chain.then(load)});
+window.addEventListener('storage',()=>{if(!col)load()});
+setInterval(tick,500);load();
+</script></body></html>
